@@ -26,6 +26,8 @@ flushdns () {
   sudo killall -HUP mDNSResponder
 }
 
+function awsauth { "$(eval echo "~$USER")/dev/aws-auth-bash/auth.sh" "$@"; [[ -r "$HOME/.aws/sessiontoken" ]] && . "$HOME/.aws/sessiontoken"; }
+
 # Set name of the theme to load. Optionally, if you set this to "random"
 # it'll load a random theme each time that oh-my-zsh is loaded.
 # See https://github.com/robbyrussell/oh-my-zsh/wiki/Themes
@@ -34,7 +36,7 @@ flushdns () {
 # POWERLEVEL9K_MODE='awesome-fontconfig'
 # ZSH_THEME="powerlevel9k/powerlevel9k"
 POWERLEVEL9K_MODE='nerdfont-complete'
-ZSH_THEME="powerlevel10k/powerlevel10k"
+# ZSH_THEME="powerlevel10k/powerlevel10k"
 # POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(context dir virtualenv vcs)
 
 # Uncomment the following line to use case-sensitive completion.
@@ -123,7 +125,7 @@ if [[ ! -z $TMUX ]]; then printf '\n'; fi
 # uninstall by removing these lines or running `tabtab uninstall sls`
 [[ -f /Users/ericchan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/sls.zsh ]] && . /Users/ericchan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/sls.zsh
 export PATH="/usr/local/opt/node@8/bin:$PATH"
-eval $(thefuck --alias)
+# eval $(thefuck --alias)
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
@@ -137,12 +139,37 @@ gitrun () {
 alias python=python3
 alias pip=pip3
 export PATH=~/.local/bin:$PATH
-export JAVA_HOME=$(/usr/libexec/java_home)
-export PATH="$HOME/Library/Python/3.7/bin/:$JAVA_HOME/bin:$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:/usr/local/lib/ruby/gems/2.5.0/bin:$PATH"
+# export JAVA_HOME=$(/usr/libexec/java_home)
+# export PATH="$HOME/Library/Python/3.7/bin/:$JAVA_HOME/bin:$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:/usr/local/lib/ruby/gems/2.5.0/bin:$PATH"
+
+# krew
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+
+# go
+export PATH=~/go/bin:$PATH
+
 set -o ignoreeof
 # source ~/.fonts/*.sh
-source /usr/local/opt/powerlevel9k/powerlevel9k.zsh-theme
+# source /usr/local/opt/powerlevel9k/powerlevel9k.zsh-theme
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+source /opt/homebrew/opt/powerlevel10k/powerlevel10k.zsh-theme
+source /Users/ericchan/dev/k-auth-bash/kauth.sh
+
+# ssh key
+ssh-add ~/.ssh/id_ed25519 2>/dev/null
+
+alias k='kubectl'
+export PATH="/opt/homebrew/opt/go@1.16/bin:$PATH"
+export PATH="/opt/homebrew/opt/go@1.17/bin:$PATH"
+
+# pnpm
+export PNPM_HOME="/Users/ericchan/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
