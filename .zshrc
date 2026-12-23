@@ -1,7 +1,7 @@
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+if [[ -z "$CURSOR_AGENT" && -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
@@ -83,7 +83,10 @@ POWERLEVEL9K_MODE='nerdfont-complete'
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(git history taskwarrior tmux tmuxinator zsh-autosuggestions)
 
-source $ZSH/oh-my-zsh.sh
+# Cursor agent shells run sandboxed and non-interactive; skip the prompt/tmux setup there.
+if [[ -z "$CURSOR_AGENT" ]]; then
+  source $ZSH/oh-my-zsh.sh
+fi
 
 # User configuration
 
@@ -120,10 +123,10 @@ if [[ ! -z $TMUX ]]; then printf '\n'; fi
 
 # tabtab source for serverless package
 # uninstall by removing these lines or running `tabtab uninstall serverless`
-[[ -f /Users/ericchan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/serverless.zsh ]] && . /Users/ericchan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/serverless.zsh
+[[ -f /Users/erichan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/serverless.zsh ]] && . /Users/erichan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/serverless.zsh
 # tabtab source for sls package
 # uninstall by removing these lines or running `tabtab uninstall sls`
-[[ -f /Users/ericchan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/sls.zsh ]] && . /Users/ericchan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/sls.zsh
+[[ -f /Users/erichan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/sls.zsh ]] && . /Users/erichan/npm/lib/node_modules/serverless/node_modules/tabtab/.completions/sls.zsh
 export PATH="/usr/local/opt/node@8/bin:$PATH"
 # eval $(thefuck --alias)
 
@@ -154,22 +157,25 @@ set -o ignoreeof
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-source /opt/homebrew/opt/powerlevel10k/powerlevel10k.zsh-theme
-source /Users/ericchan/dev/k-auth-bash/kauth.sh
+if [[ -z "$CURSOR_AGENT" ]]; then
+  [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+  source /Users/erichan/powerlevel10k/powerlevel10k.zsh-theme
+fi
+source /Users/erichan/dev/k-auth-bash/kauth.sh
 
 # ssh key
-ssh-add ~/.ssh/id_ed25519 2>/dev/null
+[[ -z "$CURSOR_AGENT" ]] && ssh-add ~/.ssh/id_ed25519 2>/dev/null
 
 alias k='kubectl'
 export PATH="/opt/homebrew/opt/go@1.16/bin:$PATH"
 export PATH="/opt/homebrew/opt/go@1.17/bin:$PATH"
 
 # pnpm
-export PNPM_HOME="/Users/ericchan/Library/pnpm"
+export PNPM_HOME="/Users/erichan/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
+
+eval "$(mise activate zsh)"
